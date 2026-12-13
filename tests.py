@@ -324,6 +324,15 @@ class TestDefusedSax(BaseTests):
             self.module.parseString(xmlstring, handler, **kwargs)
             return result.getvalue()
 
+    def test_parse_string_text(self):
+        xml = "<root>caf\u00e9</root>"
+        self.assertIn(xml, self.parseString(xml))
+        self.assertEqual(self.parseString(xml), self.parseString(xml.encode("utf-8")))
+
+    def test_parse_string_text_forbid_dtd(self):
+        with self.assertRaises(DTDForbidden):
+            self.parseString("<!DOCTYPE root><root/>", forbid_dtd=True)
+
     def test_exceptions(self):
         with self.assertRaises(EntitiesForbidden) as ctx:
             self.parse(self.xml_bomb)

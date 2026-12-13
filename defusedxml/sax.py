@@ -3,8 +3,8 @@
 # Copyright (c) 2013 by Christian Heimes <christian@python.org>
 # Licensed to PSF under a Contributor Agreement.
 # See https://www.python.org/psf/license for licensing details.
-"""Defused xml.sax
-"""
+"""Defused xml.sax"""
+
 from __future__ import print_function, absolute_import
 
 from xml.sax import InputSource as _InputSource
@@ -40,7 +40,7 @@ def parseString(
     forbid_entities=True,
     forbid_external=True,
 ):
-    from io import BytesIO
+    from io import BytesIO, StringIO
 
     if errorHandler is None:
         errorHandler = _ErrorHandler()
@@ -52,7 +52,10 @@ def parseString(
     parser.forbid_external = forbid_external
 
     inpsrc = _InputSource()
-    inpsrc.setByteStream(BytesIO(string))
+    if isinstance(string, str):
+        inpsrc.setCharacterStream(StringIO(string))
+    else:
+        inpsrc.setByteStream(BytesIO(string))
     parser.parse(inpsrc)
 
 
